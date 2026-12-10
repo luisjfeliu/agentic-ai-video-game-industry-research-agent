@@ -1,0 +1,14 @@
+# Language stats on GitHub (Linguist): count only Python and Jupyter Notebook.
+*.py      linguist-language=Python
+*.ipynb   linguist-language=jupyter-notebook linguist-detectable=true
+
+# Exported or generated web files (e.g. notebook HTML exports, visualizations)
+# must not show up as HTML/CSS/JS in the language bar.
+*.html    linguist-detectable=false
+*.htm     linguist-detectable=false
+*.css     linguist-detectable=false
+*.js      linguist-detectable=false
+
+# Local data, not source code.
+games/*.json  linguist-vendored
+chromadb/**   linguist-vendored

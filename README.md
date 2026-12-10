@@ -1,95 +1,49 @@
-# UdaPlay - AI Game Research Agent Project
+# UdaPlay – AI Research Agent for the Video Game Industry
 
-## Project Overview
-UdaPlay is an AI-powered research agent for the video game industry. This project is divided into two main parts that will help you build a sophisticated AI agent capable of answering questions about video games using both local knowledge and web searches.
+UdaPlay answers natural-language questions about video games: titles, release dates, platforms, genres and publishers. It looks in a local knowledge base of games first. If the local results aren't good enough, it searches the web. Every answer is structured and cites its sources.
 
-## Project Structure
+Built for the Udacity Agentic AI Nanodegree (Course 3: Building Agents).
 
-### Part 1: Offline RAG (Retrieval-Augmented Generation)
-In this part, you'll build a Vector Database using ChromaDB to store and retrieve video game information efficiently.
+## Features
+- **Two-tier retrieval:** RAG over a local ChromaDB collection, with web search through Tavily as a fallback.
+- **Self-evaluation:** an LLM judge checks the retrieved documents before the agent answers.
+- **Session memory:** the agent remembers earlier questions in a conversation.
+- **Cited answers:** each answer names its source (local DB or web URL) and gives a confidence level.
 
-Key tasks:
-- Set up ChromaDB as a persistent client
-- Create a collection with appropriate embedding functions
-- Process and index game data from JSON files
-- Each game document contains:
-  - Name
-  - Platform
-  - Genre
-  - Publisher
-  - Description
-  - Year of Release
-
-### Part 2: AI Agent Development
-Build an intelligent agent that combines local knowledge with web search capabilities.
-
-The agent will have the following capabilities:
-1. Answer questions using internal knowledge (RAG)
-2. Search the web when needed
-3. Maintain conversation state
-4. Return structured outputs
-5. Store useful information for future use
-
-Required Tools to Implement:
-1. `retrieve_game`: Search the vector database for game information
-2. `evaluate_retrieval`: Assess the quality of retrieved results
-3. `game_web_search`: Perform web searches for additional information
-
-## Requirements
-
-### Environment Setup
-Create a `.env` file with the following API keys:
+## Project structure
 ```
-OPENAI_API_KEY="YOUR_KEY"
-CHROMA_OPENAI_API_KEY="YOUR_KEY"
-TAVILY_API_KEY="YOUR_KEY"
+.
+├── games/                          # Local dataset: one JSON file per game
+├── lib/                            # Helper library (LLM, Agent, StateMachine, tools, memory, vector DB)
+├── Udaplay_01_starter_project.ipynb  # Part 1 – build the vector database (RAG)
+└── Udaplay_02_starter_project.ipynb  # Part 2 – the UdaPlay agent
 ```
 
-### Project Dependencies
+## Architecture
+<!-- TODO: finalize once the agent is built (S07 / S16) -->
+```mermaid
+flowchart LR
+    Q[User question] --> R[retrieve_game<br/>ChromaDB]
+    R --> E[evaluate_retrieval<br/>LLM judge]
+    E -- useful --> A[Answer + citations]
+    E -- not useful --> W[game_web_search<br/>Tavily]
+    W --> A
+```
+
+## Getting started
+<!-- TODO: fill in once the environment setup is done (S01) -->
+
+### Prerequisites
 - Python 3.11+
-- ChromaDB
-- OpenAI
-- Tavily
-- dotenv
+- An OpenAI-compatible API key and a [Tavily](https://app.tavily.com/home) API key
 
-### Directory Structure
-```
-project/
-├── starter/
-│   ├── games/           # JSON files with game data
-│   ├── lib/             # Custom library implementations
-│   │   ├── llm.py       # LLM abstractions
-│   │   ├── messages.py  # Message handling
-│   │   ├── ...
-│   │   └── tooling.py   # Tool implementations
-│   ├── Udaplay_01_starter_project.ipynb  # Part 1 implementation
-│   └── Udaplay_02_starter_project.ipynb  # Part 2 implementation
-```
+### Setup
+_TODO_
 
-## Getting Started
+### Run
+1. Run `Udaplay_01_starter_project.ipynb` to build the `chromadb/` vector database.
+2. Run `Udaplay_02_starter_project.ipynb` to start the agent and run the example queries.
 
-1. Create and activate a virtual environment
-2. Install required dependencies
-3. Set up your `.env` file with necessary API keys
-4. Follow the notebooks in order:
-   - Complete Part 1 to set up your vector database
-   - Complete Part 2 to implement the AI agent
-
-## Testing Your Implementation
-
-After completing both parts, test your agent with questions like:
-- "When was Pokémon Gold and Silver released?"
-- "Which one was the first 3D platformer Mario game?"
-- "Was Mortal Kombat X released for PlayStation 5?"
-
-## Advanced Features
-
-After completing the basic implementation, you can enhance your agent with:
-- Long-term memory capabilities
-- Additional tools and capabilities
-
-## Notes
-- Make sure to implement proper error handling
-- Follow best practices for API key management
-- Document your code thoroughly
-- Test your implementation with various types of queries
+## Sample output
+<!-- TODO: paste a trimmed trace from the Part 2 notebook (S09) -->
+_TODO_
