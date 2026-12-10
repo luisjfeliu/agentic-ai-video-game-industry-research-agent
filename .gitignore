@@ -1,3 +1,8 @@
 .DS_Store
 docs/
 stories/
+.env
+.venv/
+chromadb/
+__pycache__/
+.ipynb_checkpoints/

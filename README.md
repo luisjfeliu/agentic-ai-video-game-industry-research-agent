@@ -16,7 +16,9 @@ Built for the Udacity Agentic AI Nanodegree (Course 3: Building Agents).
 ├── games/                          # Local dataset: one JSON file per game
 ├── lib/                            # Helper library (LLM, Agent, StateMachine, tools, memory, vector DB)
 ├── Udaplay_01_starter_project.ipynb  # Part 1 – build the vector database (RAG)
-└── Udaplay_02_starter_project.ipynb  # Part 2 – the UdaPlay agent
+├── Udaplay_02_starter_project.ipynb  # Part 2 – the UdaPlay agent
+├── requirements.txt                # Python dependencies
+└── .env.example                    # Names of the required environment variables
 ```
 
 ## Architecture
@@ -31,18 +33,44 @@ flowchart LR
 ```
 
 ## Getting started
-<!-- TODO: fill in once the environment setup is done (S01) -->
 
 ### Prerequisites
-- Python 3.11+
-- An OpenAI-compatible API key and a [Tavily](https://app.tavily.com/home) API key
+- Python 3.11+ (developed on 3.13, the version used in the Udacity workspace)
+- An OpenAI-compatible API key and base URL (the Udacity workspace uses a Vocareum key that starts with `voc-`)
+- A [Tavily](https://app.tavily.com/home) API key (the free tier includes 1,000 requests)
 
 ### Setup
-_TODO_
+```bash
+# 1. Create and activate a virtual environment
+python3.13 -m venv .venv
+source .venv/bin/activate
+
+# 2. Install dependencies
+pip install -r requirements.txt
+
+# 3. (Optional) Register a Jupyter kernel for the venv
+python -m ipykernel install --user --name udaplay --display-name "Python 3.13 (udaplay)"
+
+# 4. Configure API keys
+cp .env.example .env   # then edit .env and fill in the values
+```
+
+`.env` must define:
+
+| Variable | Purpose |
+|---|---|
+| `OPENAI_API_KEY` | Chat completions and embeddings |
+| `OPENAI_BASE_URL` | OpenAI-compatible endpoint (e.g. `https://openai.vocareum.com/v1`) |
+| `TAVILY_API_KEY` | Web search fallback |
+
+`.env` is git-ignored. Never commit real keys. The first code cells in each notebook load `.env` and stop with an error if a variable is missing.
 
 ### Run
-1. Run `Udaplay_01_starter_project.ipynb` to build the `chromadb/` vector database.
-2. Run `Udaplay_02_starter_project.ipynb` to start the agent and run the example queries.
+Run both notebooks from the repo root, in this order:
+1. `Udaplay_01_starter_project.ipynb` builds the persistent vector database in `chromadb/` (collection `udaplay`).
+2. `Udaplay_02_starter_project.ipynb` loads that collection, builds the agent and runs the example queries.
+
+If Part 2 finds no results or reports that the `udaplay` collection doesn't exist, re-run Part 1.
 
 ## Sample output
 <!-- TODO: paste a trimmed trace from the Part 2 notebook (S09) -->
