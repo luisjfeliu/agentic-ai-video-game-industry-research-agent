@@ -1,0 +1,8 @@
+{
+  "Name": "Video Chess",
+  "Platform": "Atari 2600",
+  "Genre": "Chess",
+  "Publisher": "Atari",
+  "Description": "A chess game for the Atari 2600, programmed by Larry Wagner and Bob Whitehead, that offers several difficulty levels within the console's tiny memory.",
+  "YearOfRelease": 1979
+}
