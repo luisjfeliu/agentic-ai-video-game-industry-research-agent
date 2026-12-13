@@ -11,6 +11,7 @@ Built for the Udacity Agentic AI Nanodegree (Course 3: Building Agents).
 - **Long-term memory:** an optional agent variant (`udaplay_mem`) saves facts it finds on the web to a persistent collection and reuses them later, across sessions and kernel restarts, instead of searching again.
 - **Cited answers:** each answer names its source (local DB or web URL) and gives a confidence level.
 - **Custom tools:** an optional agent variant (`udaplay_plus`) can rate the sentiment of a game's reviews and list the games trending in recent gaming news.
+- **Deterministic workflow:** an optional version of the agent (`UdaPlayWorkflow`) runs the tools as fixed nodes of a state machine, so retrieve → evaluate → (web search) → answer is guaranteed by code.
 - **Visualization:** charts of the knowledge base (games per platform and decade) and of how each question was answered (retrieval distances, answer route, tokens).
 - **Structured output:** each answer is also returned as validated JSON (`GameAnswer`: games, sources, confidence, whether the web or long-term memory was used) for use in other programs.
 
@@ -48,6 +49,19 @@ flowchart LR
     E -- "useful, confidence high/medium" --> A[Answer + sources + confidence]
     E -- "not useful or confidence low" --> W[game_web_search<br/>Tavily]
     W --> A
+```
+
+The optional `UdaPlayWorkflow` runs the same tools as fixed nodes of a `lib.state_machine.StateMachine`. Code picks the next node, and the LLM only rewrites follow-ups and writes the answer:
+
+```mermaid
+flowchart LR
+    S((start)) --> C[contextualize<br/>rewrite follow-up]
+    C -- "follow-up, no earlier question" --> Q[clarify] --> X((end))
+    C --> R[retrieve<br/>retrieve_game]
+    R --> E[evaluate<br/>evaluate_retrieval]
+    E -- "useful, confidence high/medium" --> G[generate_answer]
+    E -- "otherwise" --> W[web_search<br/>game_web_search] --> G
+    G --> X
 ```
 
 - **retrieve_game:** semantic search over the `udaplay` collection. It returns name, platform, year, genre, publisher, description and distance for each match.
