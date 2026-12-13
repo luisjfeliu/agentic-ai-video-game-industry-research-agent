@@ -205,6 +205,6 @@ The same answer as JSON, printed after each report:
 }
 ```
 
-The demo session also asks three questions about games that *are* in the local database but whose descriptions don't hold the exact fact: the final boss of The Legend of Zelda, the Robot Masters of Mega Man 2, and how Ultima IV relates to Ultima III. The judge rejects the local results, so all three are answered from the web.
+The demo session also asks three questions about games that *are* in the local database but whose descriptions don't hold the exact fact: the final boss of The Legend of Zelda, the Robot Masters of Mega Man 2, and how Ultima IV relates to Ultima III. The judge rejects the local results for Mega Man 2 and Ultima, so those are answered from the web. Zelda is a borderline case: its description says Link must rescue Zelda "from Ganon", and the judge sometimes accepts that as naming the final boss (answered locally) and sometimes doesn't (answered from the web). The answer is Ganon either way.
 
 In the same session, the follow-up "Who published it and on which platform?" asked after the Mario question is searched as `who published Super Mario 64 and on which platform` and answered "Nintendo, Nintendo 64". Asked in a new session, it gets "Which game are you referring to?"
