@@ -10,6 +10,7 @@ Built for the Udacity Agentic AI Nanodegree (Course 3: Building Agents).
 - **Session memory:** the agent remembers earlier questions in a conversation.
 - **Long-term memory:** an optional agent variant (`udaplay_mem`) saves facts it finds on the web to a persistent collection and reuses them later, across sessions and kernel restarts, instead of searching again.
 - **Cited answers:** each answer names its source (local DB or web URL) and gives a confidence level.
+- **Structured output:** each answer is also returned as validated JSON (`GameAnswer`: games, sources, confidence, whether the web or long-term memory was used) for use in other programs.
 
 ## Project structure
 ```
@@ -50,6 +51,7 @@ flowchart LR
 - **retrieve_game:** semantic search over the `udaplay` collection. It returns name, platform, year, genre, publisher, description and distance for each match.
 - **evaluate_retrieval:** an LLM judge (`gpt-4o-mini`, temperature 0) checks whether the games found contain the specific fact asked for. It returns `useful`, a `description` and a `confidence`.
 - **game_web_search:** Tavily advanced search. It returns a summarized answer plus the title, URL and a snippet for each source.
+- **Structured output:** after each run, `to_structured()` makes one more `gpt-4o-mini` call that turns the final answer and tool results into a `GameAnswer` pydantic model. `used_web_fallback` and `used_long_term_memory` are read from the trace, and sources or game details that aren't in the tool results are dropped.
 - **Session memory:** `invoke(query, session_id)` carries earlier messages forward, so follow-ups like "Who published it?" work.
 - **Long-term memory (optional agent `udaplay_mem`):** two more tools, `search_memory` and `store_memory`, backed by the persistent `udaplay_memory` collection. The order becomes local DB → evaluate → memory → evaluate → web, and each new web fact is stored with its source URL and date.
 
@@ -162,6 +164,28 @@ Citation check:
   OK  https://www.playstation.com/en-us/games/mortal-kombat-x_msm_moved
   OK  https://en.wikipedia.org/wiki/List_of_Mortal_Kombat_media
 Tokens: 20366  |  Time: 14.4s
+```
+
+The same answer as JSON, printed after each report:
+```json
+{
+  "question": "Was Mortal Kombat X released for PlayStation 5?",
+  "answer": "Mortal Kombat X is playable on PlayStation 5, but it was not originally released for that platform.",
+  "games": [
+    {
+      "name": "Mortal Kombat X",
+      "platform": "PlayStation 4, Xbox One, Microsoft Windows",
+      "year": 2015,
+      "publisher": "Warner Bros. Interactive Entertainment"
+    }
+  ],
+  "sources": [
+    {"type": "web", "ref": "https://www.playstation.com/en-us/games/mortal-kombat-x_msm_moved"}
+  ],
+  "confidence": "medium",
+  "used_web_fallback": true,
+  "used_long_term_memory": false
+}
 ```
 
 In the same session, the follow-up "Who published it and on which platform?" asked after the Mario question is searched as `who published Super Mario 64 and on which platform` and answered "Nintendo, Nintendo 64". Asked in a new session, it gets "Which game are you referring to?"
