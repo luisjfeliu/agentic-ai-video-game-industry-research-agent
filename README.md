@@ -92,5 +92,74 @@ Run both notebooks from the repo root, in this order:
 If Part 2 finds no results or reports that the `udaplay` collection doesn't exist, re-run Part 1.
 
 ## Sample output
-<!-- TODO: paste a trimmed trace from the Part 2 notebook (S09) -->
-_TODO_
+Trimmed traces from the demo session in Part 2. Answers can vary a little between runs.
+
+**Answered from the local database** (no web search):
+```
+QUESTION: When was Pokémon Gold and Silver released?
+State machine: message_prep -> llm_processor -> tool_executor -> llm_processor -> tool_executor -> llm_processor -> end
+
+Agent steps:
+  [1] retrieve_game(query='Pokémon Gold and Silver release date')
+        5 games found:
+          Pokémon Gold and Silver (Game Boy Color, 1999) - distance 0.1342
+          Pokémon Ruby and Sapphire (Game Boy Advance, 2002) - distance 0.1637
+          ...
+  [2] evaluate_retrieval(question='When was Pokémon Gold and Silver released?', retrieved_docs=<5 docs>)
+        useful=True  confidence=high
+        reason: The documents contain the specific fact that Pokémon Gold and Silver were released in
+        1999, which directly answers the user's query about the release date of these games.
+
+Web fallback: not needed (answered from the local DB)
+FINAL ANSWER:
+**Answer:** Pokémon Gold and Silver were released in 1999.
+**Details:**
+- They were released for the Game Boy Color.
+- These games are part of the second generation of Pokémon games.
+**Sources:**
+- Local DB: Pokémon Gold and Silver (Game Boy Color, 1999)
+**Confidence:** high - The information directly answers the question with a specific release date.
+Tokens: 4385  |  Time: 11.4s
+```
+
+**Web fallback** (the game isn't in the local database):
+```
+QUESTION: Was Mortal Kombat X released for PlayStation 5?
+State machine: message_prep -> llm_processor -> tool_executor -> llm_processor -> tool_executor -> llm_processor -> tool_executor -> llm_processor -> end
+
+Agent steps:
+  [1] retrieve_game(query='Mortal Kombat X release for PlayStation 5')
+        5 games found:
+          Marvel's Spider-Man 2 (PlayStation 5, 2023) - distance 0.1917
+          Marvel's Spider-Man (PlayStation 4, 2018) - distance 0.2068
+          ...
+  [2] evaluate_retrieval(question='Was Mortal Kombat X released for PlayStation 5?', retrieved_docs=<5 docs>)
+        useful=False  confidence=low
+        reason: The retrieved documents do not mention Mortal Kombat X or its availability on
+        PlayStation 5. ...
+  [3] game_web_search(question='Was Mortal Kombat X released for PlayStation 5?')
+        5 web sources:
+          https://en.wikipedia.org/wiki/List_of_Mortal_Kombat_media
+          https://www.youtube.com/watch?v=tqsw711ZuAk
+          https://www.playstation.com/en-us/games/mortal-kombat-x_msm_moved
+          https://ign.com/games/mortal-kombat-x
+          https://playxdigital.com/mortal-kombat-x-ps5
+
+Web fallback: USED
+FINAL ANSWER:
+**Answer:** Mortal Kombat X was not originally released for PlayStation 5, but it is playable on the platform.
+**Details:**
+- Mortal Kombat X was originally released on April 14, 2015, for PlayStation 4, Xbox One, and Windows.
+- While it can be played on PS5, some features available on PS4 may be absent.
+**Sources:**
+- Web: Mortal Kombat X - PlayStation - https://www.playstation.com/en-us/games/mortal-kombat-x_msm_moved
+- Web: List of Mortal Kombat media - https://en.wikipedia.org/wiki/List_of_Mortal_Kombat_media
+**Confidence:** medium - The game is playable on PS5, but it was not specifically released for that platform.
+
+Citation check:
+  OK  https://www.playstation.com/en-us/games/mortal-kombat-x_msm_moved
+  OK  https://en.wikipedia.org/wiki/List_of_Mortal_Kombat_media
+Tokens: 20366  |  Time: 14.4s
+```
+
+In the same session, the follow-up "Who published it and on which platform?" asked after the Mario question is searched as `who published Super Mario 64 and on which platform` and answered "Nintendo, Nintendo 64". Asked in a new session, it gets "Which game are you referring to?"
