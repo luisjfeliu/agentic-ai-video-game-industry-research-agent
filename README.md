@@ -8,6 +8,7 @@ Built for the Udacity Agentic AI Nanodegree (Course 3: Building Agents).
 - **Two-tier retrieval:** RAG over a local ChromaDB collection, with web search through Tavily as a fallback.
 - **Self-evaluation:** an LLM judge checks the retrieved documents before the agent answers.
 - **Session memory:** the agent remembers earlier questions in a conversation.
+- **Long-term memory:** an optional agent variant (`udaplay_mem`) saves facts it finds on the web to a persistent collection and reuses them later, across sessions and kernel restarts, instead of searching again.
 - **Cited answers:** each answer names its source (local DB or web URL) and gives a confidence level.
 
 ## Project structure
@@ -50,6 +51,7 @@ flowchart LR
 - **evaluate_retrieval:** an LLM judge (`gpt-4o-mini`, temperature 0) checks whether the games found contain the specific fact asked for. It returns `useful`, a `description` and a `confidence`.
 - **game_web_search:** Tavily advanced search. It returns a summarized answer plus the title, URL and a snippet for each source.
 - **Session memory:** `invoke(query, session_id)` carries earlier messages forward, so follow-ups like "Who published it?" work.
+- **Long-term memory (optional agent `udaplay_mem`):** two more tools, `search_memory` and `store_memory`, backed by the persistent `udaplay_memory` collection. The order becomes local DB → evaluate → memory → evaluate → web, and each new web fact is stored with its source URL and date.
 
 ## Getting started
 
