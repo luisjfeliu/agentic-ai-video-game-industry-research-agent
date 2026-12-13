@@ -6,7 +6,7 @@ Built for the Udacity Agentic AI Nanodegree (Course 3: Building Agents).
 
 ## Features
 - **Two-tier retrieval:** RAG over a local ChromaDB collection, with web search through Tavily as a fallback.
-- **Self-evaluation:** an LLM judge checks the retrieved documents before the agent answers.
+- **Self-evaluation:** an LLM judge checks the retrieved documents before the agent answers. It must quote the words its verdict rests on, and code checks that the quotes are really in the documents.
 - **Session memory:** the agent remembers earlier questions in a conversation.
 - **Long-term memory:** an optional agent variant (`udaplay_mem`) saves facts it finds on the web to a persistent collection and reuses them later, across sessions and kernel restarts, instead of searching again.
 - **Cited answers:** each answer names its source (local DB or web URL) and gives a confidence level.
@@ -20,6 +20,7 @@ Built for the Udacity Agentic AI Nanodegree (Course 3: Building Agents).
 .
 ├── games/                          # Local dataset: one JSON file per game
 ├── lib/                            # Helper library (LLM, Agent, StateMachine, tools, memory, vector DB)
+├── vector_store.py                 # Reusable vector store manager, shared by Part 1 and Part 2
 ├── Udaplay_01_starter_project.ipynb  # Part 1 – build the vector database (RAG)
 ├── Udaplay_02_starter_project.ipynb  # Part 2 – the UdaPlay agent
 ├── requirements.txt                # Python dependencies
@@ -65,10 +66,11 @@ flowchart LR
 ```
 
 - **retrieve_game:** semantic search over the `udaplay` collection. It returns name, platform, year, genre, publisher, description and distance for each match.
-- **evaluate_retrieval:** an LLM judge (`gpt-4o-mini`, temperature 0) checks whether the games found contain the specific fact asked for. It returns `useful`, a `description` and a `confidence`.
-- **game_web_search:** Tavily advanced search. It returns a summarized answer plus the title, URL and a snippet for each source.
+- **evaluate_retrieval:** an LLM judge (`gpt-4o-mini`, temperature 0) checks whether the games found contain the specific fact asked for. It first writes what is asked (`asked_for`), quotes the `evidence` word for word and says whether the evidence states the answer (`support`: stated, by comparison, or not stated). Code then derives `useful` and `confidence` from `support` and overrules a verdict whose quotes are not in the documents.
+- **game_web_search:** Tavily advanced search (no Tavily-generated summary). It returns the title, URL and a snippet for each page, plus `date_warnings`: code flags phrases that call something upcoming on a date that has already passed, because the model is unreliable at comparing dates. Every agent also gets today's date.
 - **Structured output:** after each run, `to_structured()` makes one more `gpt-4o-mini` call that turns the final answer and tool results into a `GameAnswer` pydantic model. `used_web_fallback` and `used_long_term_memory` are read from the trace, and sources or game details that aren't in the tool results are dropped.
-- **Custom tools (optional agent `udaplay_plus`):** `review_sentiment(game)` rates each review it finds as positive, mixed or negative and quotes it; the overall verdict is the most common rating. `trending_games(platform)` lists games from gaming news of the last month. Both use Tavily plus an LLM, and code checks the LLM's output against the pages: URLs must come from the search, quotes must appear word for word, and each game must be named on its page. Questions about reception or trends use these tools; every other question takes the usual path.
+- **Custom tools (optional agent `udaplay_plus`):** `review_sentiment(game)` rates each review it finds as positive, mixed or negative and quotes it, labels it a critic or player review (store pages are left out), and gives critics and players separate verdicts (the most common rating in each group). `trending_games(platform)` lists games from gaming news of the last month. Both use Tavily plus an LLM, and code checks the LLM's output against the pages: URLs must come from the search, quotes must appear word for word, and each game must be named on its page. Questions about reception or trends use these tools; every other question takes the usual path.
+- **Vector store manager:** `vector_store.py` subclasses `lib.vector_db.VectorStoreManager` to keep collections on disk and embed through `OPENAI_BASE_URL`. Part 1 builds the `udaplay` collection through it, Part 2 reopens it, and the long-term memory stores its facts through it. `lib/` itself is unchanged.
 - **Session memory:** `invoke(query, session_id)` carries earlier messages forward, so follow-ups like "Who published it?" work.
 - **Long-term memory (optional agent `udaplay_mem`):** two more tools, `search_memory` and `store_memory`, backed by the persistent `udaplay_memory` collection. The order becomes local DB → evaluate → memory → evaluate → web, and each new web fact is stored with its source URL and date.
 
@@ -127,9 +129,11 @@ Agent steps:
           Pokémon Ruby and Sapphire (Game Boy Advance, 2002) - distance 0.1637
           ...
   [2] evaluate_retrieval(question='When was Pokémon Gold and Silver released?', retrieved_docs=<5 docs>)
-        useful=True  confidence=high
-        reason: The documents contain the specific fact that Pokémon Gold and Silver were released in
-        1999, which directly answers the user's query about the release date of these games.
+        useful=True  confidence=high  support=stated
+        asked for: release year of Pokémon Gold and Silver
+        evidence: "YearOfRelease: 1999"
+        reason: The document clearly states the release year of Pokémon Gold and Silver as 1999, which
+        directly answers the question.
 
 Web fallback: not needed (answered from the local DB)
 FINAL ANSWER:
@@ -155,7 +159,8 @@ Agent steps:
           Marvel's Spider-Man (PlayStation 4, 2018) - distance 0.2068
           ...
   [2] evaluate_retrieval(question='Was Mortal Kombat X released for PlayStation 5?', retrieved_docs=<5 docs>)
-        useful=False  confidence=low
+        useful=False  confidence=low  support=not_stated
+        asked for: Mortal Kombat X release for PlayStation 5
         reason: The retrieved documents do not mention Mortal Kombat X or its availability on
         PlayStation 5. ...
   [3] game_web_search(question='Was Mortal Kombat X released for PlayStation 5?')
@@ -205,6 +210,8 @@ The same answer as JSON, printed after each report:
 }
 ```
 
-The demo session also asks three questions about games that *are* in the local database but whose descriptions don't hold the exact fact: the final boss of The Legend of Zelda, the Robot Masters of Mega Man 2, and how Ultima IV relates to Ultima III. The judge rejects the local results for Mega Man 2 and Ultima, so those are answered from the web. Zelda is a borderline case: its description says Link must rescue Zelda "from Ganon", and the judge sometimes accepts that as naming the final boss (answered locally) and sometimes doesn't (answered from the web). The answer is Ganon either way.
+The demo session also asks three questions about games that *are* in the local database but whose descriptions don't hold the exact fact: the final boss of The Legend of Zelda, the Robot Masters of Mega Man 2, and how Ultima IV relates to Ultima III. The judge rejects the local results for Mega Man 2 and Ultima, so those are answered from the web.
+
+**Known limitation (LLM judge):** for Zelda, the judge quotes "…rescue Princess Zelda from Ganon" and treats it as naming the final boss, so the agent answers "Ganon" from the local database without a web search. That is an inference, not something the record states. Prompt rules, explicit `asked_for`/`support` steps, stronger judge models (`gpt-4.1`, `gpt-4o`) and a separate quote-only verifier all made the same call, so it is kept as a known limitation. The report shows the quote the verdict rests on, so the inference is visible. The judge is similarly generous with "the first 3D Mario game", which the database supports only by comparison.
 
 In the same session, the follow-up "Who published it and on which platform?" asked after the Mario question is searched as `who published Super Mario 64 and on which platform` and answered "Nintendo, Nintendo 64". Asked in a new session, it gets "Which game are you referring to?"
