@@ -14,7 +14,7 @@ import os
 import chromadb
 from chromadb.utils import embedding_functions
 
-from lib.vector_db import VectorStoreManager
+from lib.vector_db import VectorStore, VectorStoreManager
 
 
 class UdaPlayVectorStore(VectorStoreManager):
@@ -32,6 +32,17 @@ class UdaPlayVectorStore(VectorStoreManager):
 
     def __repr__(self) -> str:
         return f"UdaPlayVectorStore(path={self.path!r}, collections={self.collection_names()})"
+
+    def get_store(self, name: str):
+        """Like the inherited get_store, but opens the collection with this manager's embedding function.
+
+        lib's version calls get_collection without it, so queries would be embedded with Chroma's
+        default model instead of the one the collection was built with.
+        """
+        try:
+            return VectorStore(self.chroma_client.get_collection(name, embedding_function=self.embedding_function))
+        except Exception:
+            return None
 
     def collection_names(self) -> list[str]:
         return sorted(c.name for c in self.chroma_client.list_collections())
