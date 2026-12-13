@@ -22,15 +22,34 @@ Built for the Udacity Agentic AI Nanodegree (Course 3: Building Agents).
 ```
 
 ## Architecture
-<!-- TODO: finalize once the agent is built (S07 / S16) -->
+The agent (`lib.agents.Agent`) runs as a state machine. The LLM step decides which tool to call next, and the tool step runs it and feeds the result back to the LLM. The loop ends when the LLM answers without calling a tool:
+
 ```mermaid
 flowchart LR
-    Q[User question] --> R[retrieve_game<br/>ChromaDB]
+    S((start)) --> P[message_prep<br/>add system + user message]
+    P --> L[llm_processor<br/>gpt-4o-mini]
+    L -- tool calls --> T[tool_executor]
+    T --> L
+    L -- final answer --> X((end))
+    M[(ShortTermMemory<br/>messages per session_id)] -.-> P
+    X -.-> M
+```
+
+The system instructions set the order in which the LLM calls the tools:
+
+```mermaid
+flowchart LR
+    Q[User question] --> R[retrieve_game<br/>ChromaDB, top 5]
     R --> E[evaluate_retrieval<br/>LLM judge]
-    E -- useful --> A[Answer + citations]
-    E -- not useful --> W[game_web_search<br/>Tavily]
+    E -- "useful, confidence high/medium" --> A[Answer + sources + confidence]
+    E -- "not useful or confidence low" --> W[game_web_search<br/>Tavily]
     W --> A
 ```
+
+- **retrieve_game:** semantic search over the `udaplay` collection. It returns name, platform, year, genre, publisher, description and distance for each match.
+- **evaluate_retrieval:** an LLM judge (`gpt-4o-mini`, temperature 0) checks whether the games found contain the specific fact asked for. It returns `useful`, a `description` and a `confidence`.
+- **game_web_search:** Tavily advanced search. It returns a summarized answer plus the title, URL and a snippet for each source.
+- **Session memory:** `invoke(query, session_id)` carries earlier messages forward, so follow-ups like "Who published it?" work.
 
 ## Getting started
 
