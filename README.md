@@ -10,6 +10,7 @@ Built for the Udacity Agentic AI Nanodegree (Course 3: Building Agents).
 - **Session memory:** the agent remembers earlier questions in a conversation.
 - **Long-term memory:** an optional agent variant (`udaplay_mem`) saves facts it finds on the web to a persistent collection and reuses them later, across sessions and kernel restarts, instead of searching again.
 - **Cited answers:** each answer names its source (local DB or web URL) and gives a confidence level.
+- **Custom tools:** an optional agent variant (`udaplay_plus`) can rate the sentiment of a game's reviews and list the games trending in recent gaming news.
 - **Visualization:** charts of the knowledge base (games per platform and decade) and of how each question was answered (retrieval distances, answer route, tokens).
 - **Structured output:** each answer is also returned as validated JSON (`GameAnswer`: games, sources, confidence, whether the web or long-term memory was used) for use in other programs.
 
@@ -53,6 +54,7 @@ flowchart LR
 - **evaluate_retrieval:** an LLM judge (`gpt-4o-mini`, temperature 0) checks whether the games found contain the specific fact asked for. It returns `useful`, a `description` and a `confidence`.
 - **game_web_search:** Tavily advanced search. It returns a summarized answer plus the title, URL and a snippet for each source.
 - **Structured output:** after each run, `to_structured()` makes one more `gpt-4o-mini` call that turns the final answer and tool results into a `GameAnswer` pydantic model. `used_web_fallback` and `used_long_term_memory` are read from the trace, and sources or game details that aren't in the tool results are dropped.
+- **Custom tools (optional agent `udaplay_plus`):** `review_sentiment(game)` rates each review it finds as positive, mixed or negative and quotes it; the overall verdict is the most common rating. `trending_games(platform)` lists games from gaming news of the last month. Both use Tavily plus an LLM, and code checks the LLM's output against the pages: URLs must come from the search, quotes must appear word for word, and each game must be named on its page. Questions about reception or trends use these tools; every other question takes the usual path.
 - **Session memory:** `invoke(query, session_id)` carries earlier messages forward, so follow-ups like "Who published it?" work.
 - **Long-term memory (optional agent `udaplay_mem`):** two more tools, `search_memory` and `store_memory`, backed by the persistent `udaplay_memory` collection. The order becomes local DB → evaluate → memory → evaluate → web, and each new web fact is stored with its source URL and date.
 
