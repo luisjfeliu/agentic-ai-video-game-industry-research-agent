@@ -10,6 +10,7 @@ Built for the Udacity Agentic AI Nanodegree (Course 3: Building Agents).
 - **Session memory:** the agent remembers earlier questions in a conversation.
 - **Long-term memory:** an optional agent variant (`udaplay_mem`) saves facts it finds on the web to a persistent collection and reuses them later, across sessions and kernel restarts, instead of searching again.
 - **Cited answers:** each answer names its source (local DB or web URL) and gives a confidence level.
+- **Visualization:** charts of the knowledge base (games per platform and decade) and of how each question was answered (retrieval distances, answer route, tokens).
 - **Structured output:** each answer is also returned as validated JSON (`GameAnswer`: games, sources, confidence, whether the web or long-term memory was used) for use in other programs.
 
 ## Project structure
@@ -187,5 +188,7 @@ The same answer as JSON, printed after each report:
   "used_long_term_memory": false
 }
 ```
+
+The demo session also asks three questions about games that *are* in the local database but whose descriptions don't hold the exact fact: the final boss of The Legend of Zelda, the Robot Masters of Mega Man 2, and how Ultima IV relates to Ultima III. The judge rejects the local results, so all three are answered from the web.
 
 In the same session, the follow-up "Who published it and on which platform?" asked after the Mario question is searched as `who published Super Mario 64 and on which platform` and answered "Nintendo, Nintendo 64". Asked in a new session, it gets "Which game are you referring to?"

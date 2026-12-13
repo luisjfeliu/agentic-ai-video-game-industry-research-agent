@@ -6,5 +6,8 @@ python-dotenv>=1.1.0
 tavily-python>=0.5.4
 pdfplumber>=0.11.6
 
+# Charts in the Visualization section of Part 2.
+matplotlib>=3.8
+
 # Local runs only: Jupyter kernel for the notebooks (already present in the Udacity workspace).
 ipykernel
